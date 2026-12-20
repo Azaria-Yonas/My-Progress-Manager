@@ -86,3 +86,12 @@ global.d.ts
 Backend/agent/agent_bootstrap/chat/TEST.md
 
 *.log
+
+
+
+
+
+*.bkp
+
+
+
