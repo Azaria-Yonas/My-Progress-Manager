@@ -153,7 +153,7 @@ class AgentHistoryManager:
                 .all()
             )
 
-            return [row.message for row in rows]
+            return [row.output for row in rows]
 
 
     
