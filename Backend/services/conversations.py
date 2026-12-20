@@ -82,88 +82,60 @@ class Conversation:
 
 
 
+if __name__ == "__main__":
+
+    import time
+
+
+    sec = 5    
+    print(f"Conversation Manager initialized with {sec} second timer\n\n\n")
+    conversation_manger = Conversation(sec)
+
+
+
+    id = conversation_manger.get_id()    
+    original_id = id
+    print (f"Original ID: {original_id}")
+    print(f"{sec} timer started.\n\n\n")
+
+
+
+    print ("\t\tTest 1\n\n")
+    print("1. Sleeping for 2 Seconds...")
+    time.sleep(2)
+    print("2. Done sleeping!")
+    print("3. Fecthing Id (should be the SAME):")
+
+    id = conversation_manger.get_id()
+
+    print(f"4. \tOriginal Id: \t{original_id} \n\tPrinted ID: \t{id}\n")
+    print("5. Comparison Results:")
+    if original_id == id:
+        print("\t2 second test passed!!!\n" * 3)
+    else:
+        print("\t2 second test failed!!!\n" * 3)
+    print(f"6. Test 1 Complete. {sec} second timer reset.\n\n")
 
 
 
 
 
+    print ("\t\tTest 2\n\n")
+    print(f"1. Sleeping for {sec+1} seconds ({sec} timer should expire)...")
+    time.sleep(sec+1)
+    print("2. Done Sleeping!")
+    print("3. Fecthing Id (should be DIFFERENT):")
 
+    id = conversation_manger.get_id()
 
+    print(f"4. \tOriginal Id: \t{original_id} \n\tPrinted ID: \t{id}\n")
+    print("5. Comparison Results:")
+    if original_id != id:
+        print(f"\t{sec+1} second test passed!!!\n" * 3)
+    else:
+        print(f"\t{sec+1} second test failed!!!\n" * 3)
+    print(f"6. Test 2 Complete.")
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# class Conversation:
-#     """This function tracks the converstion."""
-
-   
-
-#     def __init__(self):
-#         self.conversation_id = None
-#         self.timer = None
-#         self.default_conversation = uuid4()
-
-#     def check(self):
-#         return (self.timer is None) == (self.conversation_id is None) 
-
-#     def set_timer (self, time = 180):
-#         return threading.Timer(time, self.expire)
-
-
-
-#     def expire(self):
-#         """This is the funciton that executes when the user 
-#         fails to keep the conversation going and the agent has 
-#         no choice but to drop the old conversation and start a 
-#         new one"""
-#         self.conversation_id, self.timer = None, None
-
-
-
-
-#     def renew(self):
-#         """This function renews the timer and retains the 
-#         conversation id"""
-
-#         if not isinstance(self.timer, threading.Timer):
-#             return "Timer Not Initiated"
-
-#         if not self.timer.is_alive():
-#             return "Timer Not Active"
-
-#         self.timer.cancel()
-#         self.timer = self.set_timer()
-#         self.timer.start()
-
-
-
-
-#     def get_id(self, default = False):
-
-#         if default:
-#             self.default_conversation
-
-#         if self.conversation_id is None:
-#             return "No Conversation ID available (create a new one)"
-
-        
-
-#         return
-
-
-        
 
 
 
