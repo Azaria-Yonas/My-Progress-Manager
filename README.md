@@ -30,7 +30,7 @@ Ledger (previously named MyProgressManager) is an app that helps you manage your
 
 The agentic system is multi-tiered, and the agent is allowed to control itself: it chooses which tools to call and which tier to hand work off to. I also optimized the system for token consumption. It uses ephemeral storage alongside long-term storage, so only the context the agent actually needs is loaded into a given request.
 
-The most important part of this project is the agent, and I have left far more detail about it [here](Backend/agent/README.md).
+The most important part of this project is the agent, and I have left far more detail about it [here](agent/README.md).
 
 
 
@@ -331,13 +331,14 @@ My-Progress-Manager
 │   ├── <a href="Backend/routes/">routes</a>            
 │   ├── <a href="Backend/services/streak_timer.py">services/streak_timer.py</a>
 │   ├── <a href="Backend/clients/">clients</a>           
-│   ├── <a href="Backend/env/env.md">env/env.md</a>        
-│   └── <a href="Backend/agent/">agent</a>
-│       ├── <a href="Backend/agent/agent.py">agent.py</a>      
-│       ├── <a href="Backend/agent/agentic_loop.py">agentic_loop.py</a>
-│       ├── <a href="Backend/agent/agent_bootstrap/">agent_bootstrap</a>
-│       ├── <a href="Backend/agent/models/">models</a>        
-│       └── <a href="Backend/agent/tools/">tools</a>         
+│   └── <a href="Backend/env/env.md">env/env.md</a>        
+│
+├── <a href="agent/">agent</a>
+│   ├── <a href="agent/agent.py">agent.py</a>      
+│   ├── <a href="agent/loop.py">loop.py</a>
+│   ├── <a href="agent/bootstrap/">bootstrap</a>
+│   ├── <a href="agent/models/">models</a>        
+│   └── <a href="agent/tools/">tools</a>         
 │
 ├── <a href="Database/">Database</a>
 │   ├── <a href="Database/public.sql">public.sql</a>        
