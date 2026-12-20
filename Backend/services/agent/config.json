@@ -1,0 +1,28 @@
+{
+    "model":{  
+        "reasoning": {
+            "default" : "medium",
+            "oscilate": true
+        },
+        "model" :"gpt-6-luna",
+        "api_key": ""
+    },
+    "tools":{
+        "ask_user": true,
+        "web_search": false
+    },
+    "bootstrap": [
+        "AGENT.md",
+        "APP.md",
+        "DETAILS.md",
+        "IMPORTANT.md",
+        "PERSONALITY.md",
+        "SCOPE.md",
+        "TOOLS.md",
+        "USER.md"
+    ],
+    "skills": [
+
+    ]
+        
+}

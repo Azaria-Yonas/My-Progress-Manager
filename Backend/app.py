@@ -1,4 +1,9 @@
 # app.py
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+
 from flask import Flask, request, jsonify
 from auth.auth import authenticate_userid, AuthError
 from routes.login import login
@@ -10,13 +15,13 @@ from routes.stats import tasks_analytics, streaks_analytics
 from routes.agent import configure_agent, get_agent, update_agent
 from error import error_message
 from flask_sock import Sock
-from message_queue import MessageQueue
+from agent.message_queue import MessageQueue
 from agent.history import initialize_db, create_database
 from agent.loop import agentic_loop
 from clients.supabase_client import user_channel
 import asyncio
 import json
-from services.conversations import Conversation
+from agent.conversation import Conversation
 from threading import Thread
 
  

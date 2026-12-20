@@ -11,7 +11,7 @@ from sqlalchemy.orm import (
     Mapped, 
     Session, 
 )
-from services.conversations import Conversation
+from agent.conversation import Conversation
 from sqlalchemy.dialects.sqlite import DATETIME, JSON
 from uuid import uuid4, UUID
 from datetime import datetime

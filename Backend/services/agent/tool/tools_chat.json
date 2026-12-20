@@ -1,35 +1,6 @@
 [
     {
         "type": "function",
-        "name": "ask_user",
-        "description": "Ask the user a question.",
-        "parameters": {
-            "type": "object", 
-            "properties": { 
-                "question": { 
-                    "type": "string",
-                    "description": "The question to be asked to the user." 
-                }
-            },
-            "required": ["question"],
-            "additionalProperties": false
-        },
-        "strict": true
-    },
-    {
-        "type": "function",
-        "name": "increase_thinking_ability",
-        "description": "Increase your thinking ability when faced with a complex task",
-        "parameters": {
-            "type": "object", 
-            "properties": {},
-            "required": [],
-            "additionalProperties": false
-        },
-        "strict": true
-    },
-    {
-        "type": "function",
         "name": "fetch_tasks",
         "description": "API TOOL: Fetch all tasks",
         "parameters": {
