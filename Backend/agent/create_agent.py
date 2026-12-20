@@ -24,7 +24,7 @@ def create_agent(user_id, conversation_manager):
 
 
     chat_history = ChatHistoryManager(user_data.user_id, conversation_manager)
-    agent_history = AgentHistoryManager()
+    agent_history = AgentHistoryManager(user_data.user_id, conversation_manager)
 
     instructions = Bootstrap()
 
