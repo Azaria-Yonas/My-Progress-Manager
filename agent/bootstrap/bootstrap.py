@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 
-BOOTSTRAP_PATH = Path(__file__).resolve().parent
+AGENT_LEVEL_INSTRUCTIONS = Path(__file__).resolve().parent / "AGENT.md"
 
 
 
@@ -10,26 +10,34 @@ class Bootstrap():
     """This class manages the bootstrap files for the agent"""
 
     def __init__(self, files = None):
-        self.path = BOOTSTRAP_PATH / "instructions"
         self.files = files
         self.data = {}
+        self.adata = {}
+        self.aload()
+
+    def aload(self):
+        with open(AGENT_LEVEL_INSTRUCTIONS, 'r') as f:
+            self.adata["Agent Level Instructions"] = f.read()
 
 
 
-    def load(self):
+
+    def load(self, path):
+        if not isinstance(path, Path):
+            path = Path(path)
         if self.files is None:
-            md_files = sorted(self.path.glob("*.md"))
+            md_files = sorted(path.glob("*.md"))
         else:
-            md_files = [self.path / name for name in self.files]
+            md_files = [path / name for name in self.files]
 
         for file in md_files:
             with open(file, "r") as f:
                 self.data[file.name] = f.read()
 
-        return self.data
+        return self.get_data()
 
     def get_data(self) -> dict | None:
-        return self.data
+        return self.adata | self.data 
 
 
 
@@ -38,8 +46,9 @@ class Bootstrap():
 if __name__ == "__main__":
 
     boot = Bootstrap()
-    boot.load()
+    boot.load("agent/bootstrap/AGENT.md")
     print(boot.data)
+    print(boot.get_data())
 
 
 
