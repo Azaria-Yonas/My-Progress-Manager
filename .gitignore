@@ -94,4 +94,7 @@ Backend/agent/agent_bootstrap/chat/TEST.md
 *.bkp
 
 
+*.db 
+
+
 
