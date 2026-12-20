@@ -1,7 +1,7 @@
 
 from uuid import uuid4
 from time import time
-
+from datetime import datetime
 import threading
 
 class Conversation:
@@ -24,6 +24,7 @@ class Conversation:
         self.timer = None
         self.default_conversation = uuid4()
         self.lock = threading.Lock()
+        self.history = {}
 
     def check(self):
         return (self.timer is None) == (self.conversation_id is None) 
@@ -69,6 +70,8 @@ class Conversation:
                     self.pconversation_id = self.conversation_id
                     self.conversation_id, self.timer = uuid4(), self.set_timer()
                     self.timer.start()
+
+            self.history[str(datetime.now())] = self.conversation_id
                                     
             return self.conversation_id
                 
