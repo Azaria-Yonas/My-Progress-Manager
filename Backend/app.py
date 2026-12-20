@@ -10,7 +10,7 @@ from routes.stats import tasks_analytics, streaks_analytics
 from routes.agent import configure_agent, get_agent, update_agent
 from error import error_message
 from flask_sock import Sock
-from Backend.message_queue import MessageQueue
+from message_queue import MessageQueue
 from agent.history import initialize_db, create_database
 from agent.loop import agentic_loop
 from clients.supabase_client import user_channel

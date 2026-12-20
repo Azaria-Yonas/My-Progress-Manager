@@ -5,9 +5,7 @@ import json
 from agent.memory import Memory
 from agent.models.openai_connector import OpenAIModel 
 
-from user import User
-
-
+from agent.user import User
 
 
 
@@ -26,12 +24,13 @@ class Agent:
 
 
 
-    def ask(self, message):
-        return self.model.ask(self.memory, message)
-    
+    def ask(self, message, spit_output = False):
+        response = self.model.ask({"instructions": self.memory.bootstrap.load(), "tools": [], "input": message})
+        output = self.model.parsed_response(response)
+        if spit_output:
+            return output
+        self.history(output, "response")
 
-    def parse(self, response = None):
-        return self.model.parse(responses=response)
 
 
     def build_message(self, dump_all = False):
@@ -56,8 +55,9 @@ class Agent:
         """This funciton handles the parsed """
 
 
-    def history(self):
+    def history(self, output, output_type):
         """Adds the output of the agentic calls either into the chat history or the agent history"""
+        self.memory.agent_history.append(output, output_type)
 
 
 

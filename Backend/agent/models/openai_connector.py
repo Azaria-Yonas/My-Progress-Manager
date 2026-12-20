@@ -9,93 +9,76 @@ import requests
 
 
 class OpenAIModel:
-    def __init__(self, model = "gpt-5-nano", max_output_tokens = 500, reasoning = None, responses = deque()):
+    def __init__(self, model = "gpt-6-luna", max_output_tokens = 500, reasoning = None):
         self.client = OpenAI(api_key=OPENAI_KEY)
         self.model = model
         self.reasoning = reasoning
         self.output = max_output_tokens
-        self.responses = responses
-
-    def ask(self, memory, message):  
-
-        bootstrap = memory.get("Bootstrap")
-        chat_history = memory.get("Chat History")
-        user_data = memory.get("User Data")
-        additional_resources = memory.get("Additional Resources")
-
-        
-        instructions = {}
-        input = {}
-
-        if bootstrap is not None:
-            instructions["Bootsrap"] = bootstrap
-        if chat_history is not None: 
-
-            input["Chat_History"] = chat_history 
-
-        if user_data is not None:
-            instructions["User Data"] = user_data
-
-        if additional_resources is not None:
-            instructions["Additional Resources"] = additional_resources
-
-        input["Lastest request"]= message 
 
 
-
-
+    def test_connection(self, questions):
 
 
         response = self.client.responses.create (
             model=self.model,
-            instructions=json.dumps(instructions),
-            tools=memory.get("Tools"),
-            input= json.dumps(input, default=str)
+            input= questions,
+            instructions="Answer the question minimally.",
+            tools=[]
+        )
+
+        response = response.output_text
+
+        print(response)
+        return response
+
+
+    def ask(self, message):
+
+        response = self.client.responses.create (
+            model=self.model,
+            instructions=str(message["instructions"]),
+            tools=message["tools"],
+            input=message["input"],
+            max_output_tokens = self.output
 
         )
 
-        self.responses.extend(response)
+        return response
 
 
+    def parsed_response(self, response):
+
+        parsed = {
+            "id": response.id, 
+            "status": response.status,
+            "error" : None,
+            "text":response.output_text,
+            "refusal": None,
+            "function_calls": []
+        } 
+
+        if response.error is not None:
+            parsed["error"] = response.error.message
+        elif response.incomplete_details is not None:
+            parsed["error"] = response.incomplete_details.reason
 
 
-
-    def parse(self, responses=None):
-        if responses is None:
-            if self.responses.count == 0:
-                return
-            responses = self.responses
-
-
-        for response in list(responses):
-            if response.type == "function_call":
-                func_name = response.name
-                attributes = json.loads(response.arguments)
+        for item in response.output:
+            if item.type == "message":
+                for content in item.content:
+                    if content.type == "refusal":
+                        parsed["refusal"] = content.refusal 
 
 
-    # def advanced_parse(self, responses=None):
-    #     if responses is None:
-    #         if self.last_response is None:
-    #             return
-    #         responses = self.last_response
+            elif item.type == "function_call" and item.status != "incomplete":
+                parsed["function_calls"].append({
+                    "call_id": item.call_id,
+                    "name": item.name,
+                    "arguments": json.loads(item.arguments)
+                })
 
-    #         for response in responses:
-    #             pass 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return parsed 
+     
 
 
 
@@ -109,32 +92,13 @@ class OpenAIModel:
 
 
 
+if __name__ == "__main__":
+
+    test_model = OpenAIModel()
+
+    test_model.test_connection("Can you write me haiku about Ai agents?")
 
 
-
-
-
-
-
-
-
-
-
-# Model Class with no SDK
-
-
-# class OpenAIModel:
-#     endpoint = "https://api.openai.com/v1/responses" 
-#     header = {
-#         "Authorization": f"Bearer {OPENAI_KEY}", 
-#         "Content-Type": "application/json",
-#     }
-
-#     def __init__(self, model, max_output_tokens = 500, reasoning = None):
-#         self.client = OpenAI(api_key=OPENAI_KEY)
-#         self.model = model
-#         self.reasoning = reasoning
-#         self.output = max_output_tokens 
 
 
 

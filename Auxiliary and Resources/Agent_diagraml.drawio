@@ -1,0 +1,351 @@
+<mxfile host="Electron">
+  <diagram name="Agent Flow" id="agent-flow-full">
+    <mxGraphModel dx="945" dy="2502" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1800" math="0" shadow="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=14;rounded=1;roundedPerimeter=1;" value="&lt;h1 style=&quot;margin:0&quot;&gt;Agent Request Flow&lt;/h1&gt;&lt;div&gt;From the user&#39;s WebSocket message to the agent&#39;s reply&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="700" x="40" y="-400" as="geometry" />
+        </mxCell>
+        <mxCell id="bubble" parent="1" style="shape=wedgeCallout;whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;shadow=1;" value="Can you help me with..." vertex="1">
+          <mxGeometry height="70" width="210" x="30" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;shadow=1;rounded=1;roundedPerimeter=1;" value="User (frontend)" vertex="1">
+          <mxGeometry height="70" width="40" x="130" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="app" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#60a917;fontColor=#ffffff;strokeColor=#2D7600;fontSize=14;startSize=30;horizontal=0;rounded=1;roundedPerimeter=1;" value="Backend/app.py" vertex="1">
+          <mxGeometry height="640" width="560" x="320" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="r_route" parent="app" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="@sock.route(&amp;quot;/agent/message&amp;quot;)&lt;br&gt;def magent(ws):" vertex="1">
+          <mxGeometry height="50" width="480" x="50" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="r_auth" parent="app" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="id = authenticate_userid(request)&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;# auth/auth.py&lt;br&gt;on failure: ws.send(error) + ws.close()" vertex="1">
+          <mxGeometry height="50" width="480" x="50" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="r_conv" parent="app" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="conversation_manager = Conversation()" vertex="1">
+          <mxGeometry height="50" width="230" x="50" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="r_mq" parent="app" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="mq = MessageQueue(5)" vertex="1">
+          <mxGeometry height="50" width="230" x="300" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="r_thread" parent="app" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="Thread(target=agentic_loop,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; args=(id, conversation_manager, mq, ws, 10),&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; daemon=True).start()" vertex="1">
+          <mxGeometry height="60" width="480" x="50" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="r_listen" parent="app" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="# main thread keeps listening&lt;br&gt;while True:&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;data = json.loads(ws.receive())&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;mq.add_message(data[&amp;quot;message&amp;quot;])" vertex="1">
+          <mxGeometry height="85" width="480" x="50" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="r_notify" parent="app" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="@sock.route(&amp;quot;/notify&amp;quot;)&lt;br&gt;def notify(ws):&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;user_channel(id, on_change)&amp;nbsp;&amp;nbsp; # Supabase Realtime&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;on_change -&amp;gt; ws.send({&amp;quot;table&amp;quot;: ...})" vertex="1">
+          <mxGeometry height="90" width="480" x="50" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="e_user_route" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="r_route" value="WebSocket&lt;br&gt;{&amp;quot;message&amp;quot;: &amp;quot;...&amp;quot;}">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_route_auth" edge="1" parent="1" source="r_route" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;" target="r_auth" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_auth_conv" edge="1" parent="1" source="r_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;" target="r_conv" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_auth_mq" edge="1" parent="1" source="r_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;" target="r_mq" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_conv_thread" edge="1" parent="1" source="r_conv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;" target="r_thread" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mq_thread" edge="1" parent="1" source="r_mq" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;" target="r_thread" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_thread_listen" edge="1" parent="1" source="r_thread" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;" target="r_listen" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_notify_user" edge="1" parent="1" source="r_notify" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="user" value="table changed&lt;br&gt;(frontend refetches)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conv" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#1ba1e2;fontColor=#ffffff;strokeColor=#006EAF;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="services/conversations.py" vertex="1">
+          <mxGeometry height="210" width="380" x="940" y="92.5" as="geometry" />
+        </mxCell>
+        <mxCell id="conv_body" parent="conv" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=light-dark(#121314,#000000);strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=center;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="&lt;span style=&quot;font-size: 12px;&quot;&gt;&lt;font face=&quot;Menlo&quot;&gt;We didn&#39;t want the entire chat history to be appended every time that the user had a question.&amp;nbsp;&lt;/font&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="340" x="20" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="mq" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#6a00ff;fontColor=#ffffff;strokeColor=#3700CC;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="message_queue.py" vertex="1">
+          <mxGeometry height="210" width="380" x="940" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="mq_body" parent="mq" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=light-dark(#121314,#1A1A1A);strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=center;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="We thought it was reasonable to set a limit of how many messages you can send the agent before it ingests it. By default the limit is 5." vertex="1">
+          <mxGeometry height="60" width="340" x="20" y="132.5" as="geometry" />
+        </mxCell>
+        <mxCell id="e_conv_lane" edge="1" parent="1" source="r_conv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=0.2;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.786;entryDx=0;entryDy=0;" target="conv" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="416" y="265" />
+              <mxPoint x="940" y="265" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_mq_lane" edge="1" parent="1" source="r_mq" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="mq" value="">
+          <mxGeometry relative="1" x="-0.571" as="geometry">
+            <Array as="points">
+              <mxPoint x="850" y="320" />
+              <mxPoint x="1150" y="320" />
+            </Array>
+            <mxPoint x="1080" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_listen_mq" edge="1" parent="1" source="r_listen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" target="mq" value="add_message()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="loop" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FA6800;fontColor=#ffffff;strokeColor=#C73500;fontSize=14;startSize=85;rounded=1;roundedPerimeter=1;dashed=1;dashPattern=12 12;glass=0;multiple=0;shadow=0;swimlaneLine=0;" value="&lt;font style=&quot;font-size: 23px;&quot;&gt;The Agentic Loop&lt;/font&gt;" vertex="1">
+          <mxGeometry height="425" width="690" x="1890" y="-15" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-2" parent="loop" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=light-dark(#D4D4D4,#000000);strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=center;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;This is where everything comes together and runs.&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;&amp;nbsp;However, it is not as easy as said as contains&amp;nbsp;&lt;span style=&quot;text-align: start; caret-color: rgb(255, 255, 255); margin: 0px; border-bottom: 0px rgb(232, 234, 242);&quot;&gt;&lt;/span&gt;&lt;span class=&quot;rQesXe MPyX&quot; style=&quot;caret-color: rgb(255, 255, 255); text-align: start; margin: 0px; border-bottom: 0px rgb(232, 234, 242);&quot;&gt;intricacies&lt;/span&gt;&amp;nbsp;of its own.&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size: 15px; color: light-dark(rgb(212, 212, 212), rgb(0, 8, 255));&quot;&gt;Check Agentic_Loop.drawio&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="175" width="450" x="120" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="e_thread_loop" edge="1" parent="1" source="r_thread" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" value="starts thread">
+          <mxGeometry relative="1" x="0.0114" as="geometry">
+            <Array as="points">
+              <mxPoint x="1380" y="390" />
+              <mxPoint x="1380" y="50" />
+              <mxPoint x="1810" y="50" />
+              <mxPoint x="1810" y="30" />
+            </Array>
+            <mxPoint x="1890" y="30" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_get_mq" edge="1" parent="1" source="loop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="mq" value="Empty the Queue">
+          <mxGeometry relative="1" x="0.0663" as="geometry">
+            <mxPoint x="1890" y="250" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_reply_user" edge="1" parent="1" source="loop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;dashed=1;strokeColor=#d79b00;fontColor=#b46504;entryX=1;entryY=0.1;entryDx=0;entryDy=0;exitX=0.25;exitY=0;exitDx=0;exitDy=0;" target="user" value="The agents Response to the User">
+          <mxGeometry relative="1" x="-0.0038" as="geometry">
+            <mxPoint x="1" as="offset" />
+            <Array as="points">
+              <mxPoint x="2062.5" y="-130" />
+              <mxPoint x="290" y="-130" />
+              <mxPoint x="290" y="347" />
+            </Array>
+            <mxPoint x="2040" y="-80" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ca" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#008a00;fontColor=#ffffff;strokeColor=#005700;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="agent/create_agent.py" vertex="1">
+          <mxGeometry height="300" width="560" x="320" y="820" as="geometry" />
+        </mxCell>
+        <mxCell id="ca_body" parent="ca" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="def create_agent(user_id, conversation_manager):&lt;br&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;user_data&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; = User(uuid=user_id)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;model&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; = OpenAIModel()&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;chat_history&amp;nbsp;&amp;nbsp;= ChatHistoryManager(user_id, conversation_manager)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;agent_history = AgentHistoryManager()&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;instructions&amp;nbsp;&amp;nbsp;= Bootstrap()&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;tools&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; = load_tools()&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;memory&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;= Memory(agent_history, chat_history,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; instructions, user_data, tools)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;return Agent(user_data, model, memory, tool_registry=tools)" vertex="1">
+          <mxGeometry height="235" width="520" x="20" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e_create_ca" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="ca" value="builds">
+          <mxGeometry relative="1" x="-0.0145" as="geometry">
+            <Array as="points">
+              <mxPoint x="1400" y="115" />
+              <mxPoint x="1400" y="790" />
+              <mxPoint x="600" y="790" />
+            </Array>
+            <mxPoint x="1890" y="115" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ag" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#a20025;fontColor=#ffffff;strokeColor=#6F0000;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="agent/agent.py" vertex="1">
+          <mxGeometry height="300" width="380" x="960" y="820" as="geometry" />
+        </mxCell>
+        <mxCell id="ag_body" parent="ag" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=center;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="&lt;font style=&quot;font-size: 12px;&quot;&gt;This Python Object defines every property of our agent&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="340" x="20" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ca_ag" edge="1" parent="1" source="ca" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="ag" value="returns Agent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ask_ag" edge="1" parent="1" source="loop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0;exitY=1;exitDx=0;exitDy=0;" target="ag" value="">
+          <mxGeometry relative="1" x="-0.0118" as="geometry">
+            <Array as="points">
+              <mxPoint x="1830" y="410" />
+              <mxPoint x="1830" y="305" />
+              <mxPoint x="1460" y="305" />
+              <mxPoint x="1460" y="780" />
+              <mxPoint x="1150" y="780" />
+            </Array>
+            <mxPoint x="1890" y="305" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mem" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#647687;fontColor=#ffffff;strokeColor=#314354;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="agent/memory.py" vertex="1">
+          <mxGeometry height="240" width="380" x="960" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="mem_body" parent="mem" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=center;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="The Memory data class that manages and contains the entire collection of information that the agent has. This includes information about the user, the chat, tools, skills, etc." vertex="1">
+          <mxGeometry height="175" width="340" x="20" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ag_mem" edge="1" parent="1" source="ag" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;" target="mem" value="self.memory">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="oa" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#6a00ff;fontColor=#ffffff;strokeColor=#3700CC;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="agent/models/" vertex="1">
+          <mxGeometry height="492.5" width="930" x="1570" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="oa_body" parent="oa" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="The agent/models/ folder contains three files one for each LLM provider. The primary provider used for this project was OpenAI as the tokenizer used for its models was available through the tikitoken python library." vertex="1">
+          <mxGeometry height="80" width="880" x="30" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-5" parent="oa" style="swimlane;whiteSpace=wrap;html=1;fillColor=#a20025;fontColor=#ffffff;strokeColor=#6F0000;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="anthropic_connector.py" vertex="1">
+          <mxGeometry height="310" width="160" x="30" y="52.5" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-6" parent="MFKEjyIteXBdCZxr7djn-5" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="Could use Models such as Haiku and Sonnet" vertex="1">
+          <mxGeometry height="235" width="100" x="35" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-7" parent="oa" style="swimlane;whiteSpace=wrap;html=1;fillColor=#60a917;fontColor=#ffffff;strokeColor=#2D7600;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="gemni_connector.py" vertex="1">
+          <mxGeometry height="310" width="150" x="210" y="52.5" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-10" parent="MFKEjyIteXBdCZxr7djn-7" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="Could use Models such as Hydrogen and Argon" vertex="1">
+          <mxGeometry height="235" width="100" x="25" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-3" parent="oa" style="swimlane;whiteSpace=wrap;html=1;fillColor=#0050ef;fontColor=#ffffff;strokeColor=#001DBC;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="agent/models/openai_connector.py" vertex="1">
+          <mxGeometry height="310" width="520" x="380" y="52.5" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-4" parent="MFKEjyIteXBdCZxr7djn-3" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="Opne" vertex="1">
+          <mxGeometry height="67.5" width="470" x="25" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-9" parent="MFKEjyIteXBdCZxr7djn-3" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=1;roundedPerimeter=1;" value="&lt;div style=&quot;color: rgb(187, 190, 191); background-color: rgb(18, 19, 20); font-family: Menlo, Monaco, &amp;quot;Courier New&amp;quot;, monospace; line-height: 18px; white-space: pre;&quot;&gt;&lt;div&gt;&lt;font&gt;&lt;span style=&quot;color: rgb(255, 123, 114);&quot;&gt;class&lt;/span&gt; &lt;span style=&quot;color: rgb(78, 201, 176);&quot;&gt;OpenAIModel&lt;/span&gt;:&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;    &lt;span style=&quot;color: rgb(255, 123, 114);&quot;&gt;def&lt;/span&gt; &lt;span style=&quot;color: rgb(220, 220, 170);&quot;&gt;__init__&lt;/span&gt;(&lt;span style=&quot;color: rgb(201, 209, 217);&quot;&gt;self&lt;/span&gt;, &lt;span style=&quot;color: rgb(255, 166, 87);&quot;&gt;model&lt;/span&gt; &lt;span style=&quot;color: rgb(212, 212, 212);&quot;&gt;=&lt;/span&gt; &lt;span style=&quot;color: rgb(165, 214, 255);&quot;&gt;&quot;gpt-5-nano&quot;&lt;/span&gt;, &lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;&lt;span style=&quot;color: rgb(255, 166, 87);&quot;&gt;max_output_tokens&lt;/span&gt; &lt;span style=&quot;color: rgb(212, 212, 212);&quot;&gt;=&lt;/span&gt; &lt;span style=&quot;color: rgb(181, 206, 168);&quot;&gt;500&lt;/span&gt;, &lt;span style=&quot;color: rgb(255, 166, 87);&quot;&gt;reasoning&lt;/span&gt; &lt;span style=&quot;color: rgb(212, 212, 212);&quot;&gt;=&lt;/span&gt; &lt;span style=&quot;color: rgb(86, 156, 214);&quot;&gt;None&lt;/span&gt;, &lt;span style=&quot;color: rgb(255, 166, 87);&quot;&gt;responses&lt;/span&gt; &lt;span style=&quot;color: rgb(212, 212, 212);&quot;&gt;=&lt;/span&gt; &lt;span style=&quot;color: rgb(78, 201, 176);&quot;&gt;deque&lt;/span&gt;()): &lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;...&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;    &lt;span style=&quot;color: rgb(255, 123, 114);&quot;&gt;def&lt;/span&gt; &lt;span style=&quot;color: rgb(210, 168, 255);&quot;&gt;ask&lt;/span&gt;(&lt;span style=&quot;color: rgb(201, 209, 217);&quot;&gt;self&lt;/span&gt;, &lt;span style=&quot;color: rgb(255, 166, 87);&quot;&gt;memory&lt;/span&gt;, &lt;span style=&quot;color: rgb(255, 166, 87);&quot;&gt;message&lt;/span&gt;):  &lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;...&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;    &lt;span style=&quot;color: rgb(255, 123, 114);&quot;&gt;def&lt;/span&gt; &lt;span style=&quot;color: rgb(210, 168, 255);&quot;&gt;parse&lt;/span&gt;(&lt;span style=&quot;color: rgb(201, 209, 217);&quot;&gt;self&lt;/span&gt;, &lt;span style=&quot;color: rgb(255, 166, 87);&quot;&gt;responses&lt;/span&gt;&lt;span style=&quot;color: rgb(212, 212, 212);&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: rgb(86, 156, 214);&quot;&gt;None&lt;/span&gt;):&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;...&lt;/font&gt;&lt;br&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="145" width="470" x="25" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ag_oa" edge="1" parent="1" source="ag" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.4;entryDx=0;entryDy=0;" target="oa" value="model.ask(memory, message)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="openai" parent="1" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontColor=light-dark(#3F3F3F,#00FF80);rounded=1;roundedPerimeter=1;" value="&lt;font style=&quot;font-size: 32px;&quot;&gt;OpenAI&lt;/font&gt;&lt;div&gt;&lt;div&gt;&lt;font style=&quot;font-size: 9px;&quot;&gt;&lt;font style=&quot;&quot;&gt;The LLM is the brain of the Agent and for&amp;nbsp;&amp;nbsp;&lt;/font&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;this project&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;I have created 3 connectors&amp;nbsp;&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;with OpenAI&#39;s ChatGPT&amp;nbsp;&lt;/span&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;&lt;font style=&quot;font-size: 9px;&quot;&gt;being the primary LLM.&lt;/font&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;&lt;font style=&quot;font-size: 9px;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;One of the reasons that I chose to go with OpenAI is because&amp;nbsp;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;they&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;provide discounts for cached prompts. And this particularly&amp;nbsp;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;made it a&amp;nbsp;&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;resourceful option&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;since&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;the agent I am building sends its bootstrap&amp;nbsp;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;files and&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;other important context&amp;nbsp;&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;(which are very lengthy) every&amp;nbsp;&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;time&amp;nbsp;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(63, 63, 63), rgb(0, 255, 128));&quot;&gt;that it calls the LLM.&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="405" width="630" x="2880" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="e_oa_api" edge="1" parent="1" source="MFKEjyIteXBdCZxr7djn-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="openai" value="request / response">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tl" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#e3c800;fontColor=#000000;strokeColor=#B09500;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="agent/tools/" vertex="1">
+          <mxGeometry height="240" width="640" x="1420" y="1120" as="geometry" />
+        </mxCell>
+        <mxCell id="tl_body" parent="tl" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=left;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="• tools_chat.json -&amp;gt; tool schemas sent to the model (load_tools)&lt;br&gt;• tools.py TOOLS registry&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;tasks, streaks, analytics&amp;nbsp;&amp;nbsp; (user_id injected)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;ask_user(question, ws, queue)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;ws.send(question) -&amp;gt; queue.listen()&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;wakeup_orchestrator -&amp;gt; &amp;quot;Not Available&amp;quot;&lt;br&gt;• token_limits.py -&amp;gt; per-tool output caps" vertex="1">
+          <mxGeometry height="175" width="600" x="20" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e_call_tl" edge="1" parent="1" source="loop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;dashed=1;strokeColor=#d79b00;fontColor=#b46504;entryX=0.1;entryY=0;entryDx=0;entryDy=0;exitX=0;exitY=0.75;exitDx=0;exitDy=0;" target="tl" value="run tool">
+          <mxGeometry relative="1" x="0.0533" as="geometry">
+            <Array as="points">
+              <mxPoint x="1860" y="303.8" />
+              <mxPoint x="1860" y="360" />
+              <mxPoint x="1500" y="360" />
+              <mxPoint x="1500" y="1100" />
+              <mxPoint x="1484" y="1100" />
+            </Array>
+            <mxPoint x="1870" y="350" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_mem_tl" edge="1" parent="1" source="mem" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=1;exitY=0.7;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="tl" value="tools">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bs" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#76608a;fontColor=#ffffff;strokeColor=#432D57;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="agent/bootstrap/" vertex="1">
+          <mxGeometry height="200" width="270" x="320" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="bs_body" parent="bs" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=center;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="Fetches the Agent&#39;s instructions which have been written down in markdown and stored in this directory" vertex="1">
+          <mxGeometry height="135" width="240" x="15" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="us" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#825a2c;fontColor=#ffffff;strokeColor=#6D1F00;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="agent/user.py" vertex="1">
+          <mxGeometry height="200" width="270" x="630" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="us_body" parent="us" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=center;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="Every User has their own personalizatino for their agent which should be accessable from any device. Hence why we store it in supabase." vertex="1">
+          <mxGeometry height="135" width="240" x="15" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="hi" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#6d8764;fontColor=#ffffff;strokeColor=#3A5431;fontSize=14;startSize=30;rounded=1;roundedPerimeter=1;" value="agent/history.py&amp;nbsp;" vertex="1">
+          <mxGeometry height="210" width="560" x="320" y="1440" as="geometry" />
+        </mxCell>
+        <mxCell id="hi_body" parent="hi" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1e1e1e;fontColor=#d4d4d4;strokeColor=#555555;fontFamily=Menlo;fontSize=11;align=center;spacingLeft=10;spacingRight=6;roundedPerimeter=1;" value="Mapping my database to Python objects made it neater to interact with the database.&lt;div&gt;Also having the database inline made&amp;nbsp;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="145" width="520" x="20" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mem_bs" edge="1" parent="1" source="mem" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=0;exitY=0.3;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="bs" value="bootstrap">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="920" y="1252" />
+              <mxPoint x="920" y="1160" />
+              <mxPoint x="455" y="1160" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_mem_us" edge="1" parent="1" source="mem" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=0;exitY=0.6;exitDx=0;exitDy=0;entryX=1;entryY=0.7;entryDx=0;entryDy=0;" target="us" value="user_data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mem_hi" edge="1" parent="1" source="mem" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="hi" value="chat / agent history">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1150" y="1545" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_conv_hi" edge="1" parent="1" source="conv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" target="hi" value="get_id() for each chat row">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1370" y="205" />
+              <mxPoint x="1370" y="770" />
+              <mxPoint x="290" y="770" />
+              <mxPoint x="290" y="1503" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_hi_sqlite" edge="1" parent="1" source="hi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;" target="MFKEjyIteXBdCZxr7djn-16" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_us_pg" edge="1" parent="1" source="us" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="MFKEjyIteXBdCZxr7djn-11" value="SELECT agent_name, user_data">
+          <mxGeometry relative="1" x="-0.4591" as="geometry">
+            <Array as="points">
+              <mxPoint x="765" y="1410" />
+              <mxPoint x="920" y="1410" />
+              <mxPoint x="920" y="1680" />
+              <mxPoint x="1580" y="1680" />
+              <mxPoint x="1580" y="1445.5" />
+              <mxPoint x="1810" y="1445.5" />
+              <mxPoint x="1810" y="1860" />
+              <mxPoint x="1850" y="1860" />
+              <mxPoint x="1850" y="1762.5" />
+            </Array>
+            <mxPoint x="1850" y="1770" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_tl_pg" edge="1" parent="1" source="tl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="MFKEjyIteXBdCZxr7djn-11" value="psycopg">
+          <mxGeometry relative="1" x="-0.2045" as="geometry">
+            <Array as="points">
+              <mxPoint x="2140" y="1240" />
+              <mxPoint x="2140" y="1480" />
+              <mxPoint x="2065" y="1480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_pg_notify" edge="1" parent="1" source="MFKEjyIteXBdCZxr7djn-11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" value="Realtime: row changed">
+          <mxGeometry relative="1" x="0.1243" as="geometry">
+            <Array as="points">
+              <mxPoint x="2320" y="1762.5" />
+              <mxPoint x="2320" y="1352.5" />
+              <mxPoint x="2670" y="1352.5" />
+              <mxPoint x="2670" y="2300" />
+              <mxPoint x="40" y="2300" />
+              <mxPoint x="40" y="650" />
+            </Array>
+            <mxPoint x="2670" y="1410" as="sourcePoint" />
+            <mxPoint x="370" y="650.0000000000002" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;align=left;spacingLeft=10;fontSize=11;roundedPerimeter=1;" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;&amp;#9472;&amp;#9472;&amp;#9654; working today&lt;br&gt;&lt;font color=&quot;#b46504&quot;&gt;- - - &amp;#9654; planned / not wired yet&lt;/font&gt;&lt;br&gt;Dark boxes = code as written in the file" vertex="1">
+          <mxGeometry height="90" width="230" x="50" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-14" connectable="0" parent="1" style="group;rounded=1;roundedPerimeter=1;" value="" vertex="1">
+          <mxGeometry height="465" width="330" x="1900" y="1530" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-11" parent="MFKEjyIteXBdCZxr7djn-14" style="shape=datastore;whiteSpace=wrap;html=1;textShadow=1;fillColor=#60a917;fontColor=#ffffff;strokeColor=light-dark(#2D7600, #000000);strokeWidth=5;rounded=1;roundedPerimeter=1;" value="" vertex="1">
+          <mxGeometry height="465" width="330" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-12" parent="MFKEjyIteXBdCZxr7djn-14" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;" value="&lt;div style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;&lt;b&gt;Supabase is our remote storage. It is a Postgres database and we use it to store data that needs to be accessible and secure behind the users email and password.&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;&lt;b style=&quot;&quot;&gt;Some of the things that we be stored here include account info, user tasks, agent personalizations, etc.&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="157.5" width="305" x="12.5" y="262.5" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-13" parent="MFKEjyIteXBdCZxr7djn-14" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;" value="&lt;b style=&quot;font-size: 32px;&quot;&gt;Supabase&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="170" x="80" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-15" connectable="0" parent="1" style="group;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;rounded=1;roundedPerimeter=1;" value="" vertex="1">
+          <mxGeometry height="465" width="330" x="435" y="1750" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-16" parent="MFKEjyIteXBdCZxr7djn-15" style="shape=datastore;whiteSpace=wrap;html=1;textShadow=1;fillColor=#e51400;fontColor=#ffffff;strokeColor=#B20000;strokeWidth=5;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;labelBackgroundColor=default;rounded=1;roundedPerimeter=1;" value="" vertex="1">
+          <mxGeometry height="475" width="330" y="-10" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-17" parent="MFKEjyIteXBdCZxr7djn-15" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=1;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;movable=1;resizable=1;deletable=1;editable=1;locked=0;connectable=1;rounded=1;roundedPerimeter=1;" value="&lt;div style=&quot;&quot;&gt;&lt;b&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/b&gt;&lt;div&gt;&lt;b&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;Our SQLite database serves one purpose and that is to store all communications between the user and the agent. The agent&#39;s reasoning calls are also stored, helping the agent backtrack its work as well as pick up where it left off.&lt;/font&gt;&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="157.5" width="305" x="12.5" y="262.5" as="geometry" />
+        </mxCell>
+        <mxCell id="MFKEjyIteXBdCZxr7djn-18" parent="MFKEjyIteXBdCZxr7djn-15" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=1;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;roundedPerimeter=1;" value="&lt;b style=&quot;font-size: 32px;&quot;&gt;SQLite&lt;/b&gt;&lt;div&gt;&lt;b&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;agent/history.db&lt;br&gt;&lt;/font&gt;&lt;/b&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="170" x="80" y="180" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

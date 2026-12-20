@@ -1,7 +1,7 @@
 from pathlib import Path
-from history import ChatHistoryManager, AgentHistoryManager
-from bootstrap.bootstrap import Bootstrap
-from user import User
+from agent.history import ChatHistoryManager, AgentHistoryManager
+from agent.bootstrap.bootstrap import Bootstrap
+from agent.user import User
 import tiktoken
 import json
 
