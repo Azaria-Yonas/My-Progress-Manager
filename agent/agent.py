@@ -1,13 +1,6 @@
-from pathlib import Path
-from routes.agent import get_agent
-import json
-
 from agent.memory import Memory
-from agent.models.openai_connector import OpenAIModel 
-
+from agent.model.openai_connector import OpenAIModel 
 from agent.user import User
-
-
 
 
 
@@ -16,7 +9,7 @@ from agent.user import User
 
 class Agent:
     
-    def __init__(self, user, model: OpenAIModel, memory:  Memory, tool_registry = {} ):
+    def __init__(self, user, model, memory:  Memory, tool_registry = {} ):
         self.model = model
         self.memory = memory
         self.tool_registry = tool_registry
@@ -25,11 +18,11 @@ class Agent:
 
 
     def ask(self, message, spit_output = False):
-        response = self.model.ask({"instructions": self.memory.bootstrap.load(), "tools": [], "input": message})
+        response = self.model.request({"instructions": self.memory.bootstrap.get_data(), "tools": [], "input": message})
         output = self.model.parsed_response(response)
         if spit_output:
             return output
-        self.history(output, "response")
+        # self.history(output, "response")
 
 
 
@@ -50,24 +43,7 @@ class Agent:
             return function (uuid, **kargs)
 
         return function(**kargs) 
-
-    def execute(self):
-        """This funciton handles the parsed """
-
-
-    def history(self, output, output_type):
-        """Adds the output of the agentic calls either into the chat history or the agent history"""
-        self.memory.agent_history.append(output, output_type)
-
-
-
-
-
-
-
-
-
-
+        
 
 
 
