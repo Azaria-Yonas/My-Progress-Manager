@@ -51,7 +51,7 @@ class Memory:
             dump["Bootstrap"] = self.bootstrap
 
         if include_chat_history == True: 
-            dump["Chat History"] = self.chat_history.history()
+            dump["Chat History"] = self.chat_history.get_history()
 
         if include_tools == True:
 
