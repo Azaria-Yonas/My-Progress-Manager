@@ -15,13 +15,13 @@ from routes.stats import tasks_analytics, streaks_analytics
 from routes.agent import configure_agent, get_agent, update_agent
 from error import error_message
 from flask_sock import Sock
-from agent.message_queue import MessageQueue
-from agent.history import initialize_db, create_database
-from agent.loop import agentic_loop
+from fetsami.message_queue import MessageQueue
+from fetsami.history import initialize_db, create_database
+from fetsami.loop import agentic_loop
 from clients.supabase_client import user_channel
 import asyncio
 import json
-from agent.conversation import Conversation
+from fetsami.conversation import Conversation
 from threading import Thread
 
  
@@ -199,7 +199,7 @@ def pstreak(id):
         return error_message(error_response(e))   
     
 
-@app.route("/streaks/<id>/complete", methods = ["POST"])
+@app.route("/streaks/<id>/complete", methods = ["POST"])        # Complete Streak
 def cstreak(id):
     try:
         data = request.json

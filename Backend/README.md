@@ -31,7 +31,7 @@ Backend
 ├── <a href="config.py">2. config.py</a>
 ├── <a href="error.py">3. error.py</a>
 ├── <a href="requirements.txt">4. requirements.txt</a>
-├── <a href="../agent/">5. ../agent/</a>
+├── <a href="../fetsami/">5. ../fetsami/</a>
 ├── <a href="auth/">6. auth/</a>
 │   └── <a href="auth/auth.py">auth.py</a>
 ├── <a href="clients/">clients/</a>
@@ -61,7 +61,7 @@ Backend
 
 4. `requirements.py` : The collections of packages, modules and tools needed to run this project
 
-5. `../agent/` : This is where all the logic related to the agent lives. It has its own README.md file which discusses the details in depth.
+5. `../fetsami/` : This is where all the logic related to the agent lives. It has its own README.md file which discusses the details in depth.
 
 6. `auth/auth.py` : Every user request is accompanied with an access token. This file takes the access token and uses Supabases SDK to verify it by checking the `auth.sessions` table for active user sessions, which I configured to last about an hour. Ultimately, if a session is active it extracts the `user_id` and passes it on.
 
