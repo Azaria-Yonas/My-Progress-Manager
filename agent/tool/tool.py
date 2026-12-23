@@ -1,47 +1,33 @@
 from pathlib import Path
 import json
 
-
-
-AGENT_LEVEL_TOOLS = Path(__file__).resolve().parent / "tools_chat.json"
-
-
-
-def ask_user(question: str, wb, queue):
-
-    wb.send(question)
-
-    user_response = queue.listen()
-
-    return user_response
+from tool.ask_user import ASK_USER, ask_user
+from tool.increase_thinking_ability import INCREASE_THINKING_ABILITY, increase_thinking_ability
 
 
 
-def increase_thinking_ability():
-    return "Not Available at the moment"
+TOOLS = {}
 
 
 
-TOOLS = {
-    "ask_user": { "function": ask_user,"user_id": False},
-    "wakeup_orchestrator": {"function": increase_thinking_ability,"user_id": False}
-}
+def register(schema, function, user_id = False):
+    TOOLS[schema["name"]] = {"schema": schema, "function": function, "user_id": user_id}
 
 
 
-class Tools():
+register(ASK_USER, ask_user)
+register(INCREASE_THINKING_ABILITY, increase_thinking_ability)
+
+
+
+class Tool():
     """This class manages the tools for the agent"""
 
     def __init__(self):
         self.definitions = []
         self.registry = {}
-        self.adefinitions = []
+        self.adefinitions = [tool["schema"] for tool in TOOLS.values()]
         self.aregistry = TOOLS
-        self.aload()
-
-    def aload(self):
-        with open(AGENT_LEVEL_TOOLS, "r") as f:
-            self.adefinitions = json.load(f)
 
     def load(self, path, registry):
         if not isinstance(path, Path):
@@ -60,8 +46,18 @@ class Tools():
 
 
 
+
+    
+
+
+
+
+
+
+
+
 if __name__ == "__main__":
 
-    tools = Tools()
+    tools = Tool()
     print(tools.get_definitions())
     print(tools.get_registry())
