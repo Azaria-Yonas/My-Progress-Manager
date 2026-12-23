@@ -1,13 +1,12 @@
 from anthropic import Anthropic
-from config import ANTHROPIC_KEY
 
 
 
 class AnthropicModel:
     """I will primarily be using the anthropic model for tasks requiring lots of resoning .""" 
 
-    def __init__(self, model = "claude-opus-5", max_output_tokens = 500):
-        self.client = Anthropic(api_key=ANTHROPIC_KEY)
+    def __init__(self, KEY, model = "claude-opus-5", max_output_tokens = 500):
+        self.client = Anthropic(api_key=KEY)
         self.model = model
         self.output = max_output_tokens
 
@@ -44,8 +43,9 @@ class AnthropicModel:
 
 
 if __name__ == "__main__":
+    KEY = "2222"
 
-    test_model = AnthropicModel()
+    test_model = AnthropicModel(KEY)
 
     test_model.test_connection("Can you write me haiku about Ai agents?")
 

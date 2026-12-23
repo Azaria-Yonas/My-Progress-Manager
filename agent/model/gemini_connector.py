@@ -1,12 +1,11 @@
 from google import genai
 from google.genai import types
-from config import GEMINI_KEY
 
 
 
 class GeminiModel:
-    def __init__(self, model = "gemini-2.5-flash"):
-        self.client = genai.Client(api_key=GEMINI_KEY)
+    def __init__(self, KEY, model = "gemini-2.5-flash"):
+        self.client = genai.Client(api_key=KEY)
         self.model = model
 
 
@@ -43,6 +42,11 @@ class GeminiModel:
 
 if __name__ == "__main__":
 
-    test_model = GeminiModel()
+    KEY = "1111"
+
+    test_model = GeminiModel(KEY)
 
     test_model.test_connection("Can you write me haiku about Ai agents?")
+
+
+

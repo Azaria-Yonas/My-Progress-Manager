@@ -1,6 +1,4 @@
 from openai import OpenAI
-from config import OPENAI_KEY
-from routes.agent import get_agent
 from collections import deque
 import json
 
@@ -9,8 +7,8 @@ import requests
 
 
 class OpenAIModel:
-    def __init__(self, model = "gpt-6-luna", max_output_tokens = 500, reasoning = None):
-        self.client = OpenAI(api_key=OPENAI_KEY)
+    def __init__(self, KEY, model = "gpt-6-luna", max_output_tokens = 500, reasoning = None):
+        self.client = OpenAI(api_key=KEY)
         self.model = model
         self.reasoning = reasoning
         self.output = max_output_tokens
@@ -93,8 +91,9 @@ class OpenAIModel:
 
 
 if __name__ == "__main__":
+    KEY = "0000"
 
-    test_model = OpenAIModel()
+    test_model = OpenAIModel(KEY)
 
     test_model.test_connection("Can you write me haiku about Ai agents?")
 
