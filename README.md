@@ -30,7 +30,7 @@ Ledger (previously named MyProgressManager) is an app that helps you manage your
 
 The agentic system is multi-tiered, and the agent is allowed to control itself: it chooses which tools to call and which tier to hand work off to. I also optimized the system for token consumption. It uses ephemeral storage alongside long-term storage, so only the context the agent actually needs is loaded into a given request.
 
-The most important part of this project is the agent, and I have left far more detail about it [here](agent/README.md).
+The most important part of this project is the agent, and I have left far more detail about it [here](fetsami/README.md).
 
 
 
@@ -333,12 +333,12 @@ My-Progress-Manager
 │   ├── <a href="Backend/clients/">clients</a>           
 │   └── <a href="Backend/env/env.md">env/env.md</a>        
 │
-├── <a href="agent/">agent</a>
-│   ├── <a href="agent/agent.py">agent.py</a>      
-│   ├── <a href="agent/loop.py">loop.py</a>
-│   ├── <a href="agent/bootstrap/">bootstrap</a>
-│   ├── <a href="agent/models/">models</a>        
-│   └── <a href="agent/tools/">tools</a>         
+├── <a href="fetsami/">fetsami</a>
+│   ├── <a href="fetsami/agent.py">agent.py</a>      
+│   ├── <a href="fetsami/loop.py">loop.py</a>
+│   ├── <a href="fetsami/bootstrap/">bootstrap</a>
+│   ├── <a href="fetsami/model/">model</a>        
+│   └── <a href="fetsami/tool/">tool</a>         
 │
 ├── <a href="Database/">Database</a>
 │   ├── <a href="Database/public.sql">public.sql</a>        
