@@ -5,9 +5,10 @@ from anthropic import Anthropic
 class AnthropicModel:
     """I will primarily be using the anthropic model for tasks requiring lots of resoning .""" 
 
-    def __init__(self, KEY, model = "claude-opus-5", max_output_tokens = 500):
+    def __init__(self, KEY, model = "claude-opus-5", max_output_tokens = 500, reasoning = None):
         self.client = Anthropic(api_key=KEY)
         self.model = model
+        self.reasoning = reasoning
         self.output = max_output_tokens
 
 

@@ -4,9 +4,10 @@ from google.genai import types
 
 
 class GeminiModel:
-    def __init__(self, KEY, model = "gemini-2.5-flash"):
+    def __init__(self, KEY, model = "gemini-2.5-flash", reasoning = None):
         self.client = genai.Client(api_key=KEY)
         self.model = model
+        self.reasoning = reasoning
 
 
 
