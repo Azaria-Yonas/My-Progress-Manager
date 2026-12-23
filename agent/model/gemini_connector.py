@@ -33,7 +33,8 @@ class GeminiModel:
             model=self.model,
             contents=message["input"],
             config=types.GenerateContentConfig(
-                system_instruction=str(message["instructions"])
+                system_instruction=str(message["instructions"]),
+                thinking_config=types.ThinkingConfig(thinking_level=self.reasoning)
             )
         )
 

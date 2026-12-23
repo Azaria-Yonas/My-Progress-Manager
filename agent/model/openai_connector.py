@@ -37,8 +37,8 @@ class OpenAIModel:
             instructions=str(message["instructions"]),
             tools=message["tools"],
             input=message["input"],
-            max_output_tokens = self.output
-
+            max_output_tokens = self.output,
+            reasoning={"effort": self.reasoning}
         )
 
         return response

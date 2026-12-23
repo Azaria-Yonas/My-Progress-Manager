@@ -36,7 +36,8 @@ class AnthropicModel:
             model=self.model,
             max_tokens=self.output,
             system=str(message["instructions"]),
-            messages=[{"role": "user", "content": message["input"]}]
+            messages=[{"role": "user", "content": message["input"]}],
+            output_config={"effort": self.reasoning}
         )
 
         return response
