@@ -154,8 +154,6 @@ class AgentHistoryManager:
             )
 
             return [row.output for row in rows]
-
-
     
 
 
@@ -165,51 +163,79 @@ class AgentHistoryManager:
 
 if __name__ == "__main__":
     import time
+    import sqlite3
 
-    create_database()
-    initialize_db()
-    id = uuid4()
+    def test():
+        initialize_db()
+        id = uuid4()
 
-    conversation = Conversation(10)
-    chat = ChatHistoryManager(id, conversation)
-    agent = AgentHistoryManager(id, conversation)
-
-    print("\t\tTest 1\n\n")
-  
-
-    chat.append(role="user", message="hi what does the weather look like today")
-    agent.append({"output_text":"It is looking like the weather is..."}, "response")
-    chat.append(role= "agent", message= "It is looking like the weather is...")
-    chat.append(role="user", message="should I bring an umbrella or would a coat suffice?")
-    agent.append({"output_text": "A coat will suffice"}, "response")
-    chat.append(role = "agent", message="A coat will suffice")
+        conversation = Conversation(10)
+        chat = ChatHistoryManager(id, conversation)
+        agent = AgentHistoryManager(id, conversation)
 
 
-    print(chat.get_history())
+
+        print("\t\tTest 1\n\n")
+    
+
+        chat.append(role="user", message="hi what does the weather look like today")
+        agent.append({"output_text":"It is looking like the weather is..."}, "response")
+        chat.append(role= "agent", message= "It is looking like the weather is...")
+        chat.append(role="user", message="should I bring an umbrella or would a coat suffice?")
+        agent.append({"output_text": "A coat will suffice"}, "response")
+        chat.append(role = "agent", message="A coat will suffice")
 
 
-    print("\t\tTest 2\n\n")
+        print(chat.get_history())
 
 
-    chat.append(role = "user", message="can you create a task for me... ")
-    agent.append({"functon call":[]}, "reasoning")
-    agent.append({"output_text": "Task created"}, "response")
-    chat.append(role = "agent", message="Task created successfully")
+        print("\t\tTest 2\n\n")
 
 
-    print("\n\n\n\nSleeping for 12 seconds...")
-    time.sleep(12)
-    print("Done\n\n\n")
+        chat.append(role = "user", message="can you create a task for me... ")
+        agent.append({"functon call":[]}, "reasoning")
+        agent.append({"output_text": "Task created"}, "response")
+        chat.append(role = "agent", message="Task created successfully")
 
 
-    chat.append(role="user", message="hi what does the weather look like today")
-    agent.append({"output_text":"It is looking like the weather is..."}, "response")
-    chat.append(role= "agent", message= "It is looking like the weather is...")
-    chat.append(role="user", message="should I bring an umbrella or would a coat suffice?")
-    agent.append({"output_text": "A coat will suffice"}, "response")
-    chat.append(role = "agent", message="A coat will suffice")
+        print("\n\n\n\nSleeping for 12 seconds...")
+        time.sleep(12)
+        print("Done\n\n\n")
 
-    print(chat.get_history())
+
+        chat.append(role="user", message="hi what does the weather look like today")
+        agent.append({"output_text":"It is looking like the weather is..."}, "response")
+        chat.append(role= "agent", message= "It is looking like the weather is...")
+        chat.append(role="user", message="should I bring an umbrella or would a coat suffice?")
+        agent.append({"output_text": "A coat will suffice"}, "response")
+        chat.append(role = "agent", message="A coat will suffice")
+
+        print(chat.get_history())
+
+    def peep_conversation():
+        conn = sqlite3.connect(DB_PATH)
+        curr = conn.cursor()
+
+        rows = curr.execute("SELECT role, message, created_at FROM chat_history ORDER BY created_at DESC LIMIT 10").fetchall()
+
+        conn.close()
+
+        for role, message, created_at in reversed(rows):
+            print(f"[{created_at}] {role}: {message}")
+
+    def peep_reasoning():
+        conn = sqlite3.connect(DB_PATH)
+        curr = conn.cursor()
+
+        rows = curr.execute("SELECT output_type, output, created_at FROM agent_history ORDER BY created_at DESC LIMIT 10").fetchall()
+
+        conn.close()
+
+        for output_type, output, created_at in reversed(rows):
+            print(f"[{created_at}] {output_type}: {output}")   
+
+    peep_conversation()
+    peep_reasoning()
 
 
 
