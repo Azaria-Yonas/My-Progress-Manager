@@ -1,6 +1,5 @@
 from fetsami.memory import Memory
 from fetsami.model.openai_connector import OpenAIModel 
-from fetsami.user import User
 
 
 
@@ -9,11 +8,11 @@ from fetsami.user import User
 
 class Agent:
     
-    def __init__(self, user, model, memory:  Memory, tool_registry = {} ):
+    def __init__(self, uuid, model, memory:  Memory, tool_registry = {} ):
         self.model = model
         self.memory = memory
         self.tool_registry = tool_registry
-        self.user_info = user
+        self.user_id = uuid
 
 
 
@@ -44,21 +43,6 @@ class Agent:
 
         return function(**kargs) 
         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
