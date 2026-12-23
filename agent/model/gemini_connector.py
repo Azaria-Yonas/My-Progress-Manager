@@ -26,7 +26,7 @@ class GeminiModel:
         return response
 
 
-    def ask(self, message):
+    def request(self, message):
 
         response = self.client.models.generate_content (
             model=self.model,

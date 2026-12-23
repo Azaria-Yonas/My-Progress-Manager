@@ -30,7 +30,7 @@ class OpenAIModel:
         return response
 
 
-    def ask(self, message):
+    def request(self, message):
 
         response = self.client.responses.create (
             model=self.model,
