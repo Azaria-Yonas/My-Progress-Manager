@@ -1,15 +1,21 @@
 {
-    "model":{  
-        "reasoning": {
-            "default" : "medium",
-            "oscilate": true
-        },
-        "model" :"gpt-6-luna",
-        "api_key": ""
+    "llm":{  
+        "provider": "OpenAI",
+        "config":{
+            "reasoning": {
+                "default" : "medium",
+                "oscilate": true
+            },
+            "model" :{
+                "default": "gpt-6-luna",
+                "fallback": "gpt-5-mini"
+            },
+            "api_key": ""            
+        }
     },
     "tools":{
         "ask_user": true,
-        "web_search": false
+        "tavily": null
     },
     "bootstrap": [
         "AGENT.md",
