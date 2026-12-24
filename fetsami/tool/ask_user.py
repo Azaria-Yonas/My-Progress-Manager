@@ -11,22 +11,36 @@ ASK_USER = {
             "question": {
                 "type": "string",
                 "description": "The question to be asked to the user."
+            },
+            "suggested_response":{
+                "type": "string",
+                "description": "A plausible/ideal answer that is well aligned."
             }
         },
         "required": ["question"],
         "additionalProperties": False
     },
-    "strict": True
+    "strict": False
 }
 
 
-def ask_user(question: str, wb, queue):
 
-    wb.send(question)
+def ask_user(question: str, suggested_response: str, ws, queue):
+
+    if not isinstance(question, str):
+        question = str(question)
+    if not isinstance(suggested_response, str):
+        suggested_response = str(suggested_response)
+
+    message = { "question": question, "suggested_response": suggested_response}
+
+    ws.send(message)
 
     user_response = queue.listen()
 
     return user_response
+
+
 
 
 
