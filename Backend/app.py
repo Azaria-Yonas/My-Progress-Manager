@@ -15,14 +15,15 @@ from routes.stats import tasks_analytics, streaks_analytics
 from routes.agent import configure_agent, get_agent, update_agent
 from error import error_message
 from flask_sock import Sock
-from fetsami.message_queue import MessageQueue
 from fetsami.history import initialize_db, create_database
-from fetsami.loop import agentic_loop
+from fetsami.create_agent import create_agent
+from fetsami.session import Session
 from clients.supabase_client import user_channel
+from config import OPENAI_KEY
 import asyncio
 import json
+from uuid import UUID
 from fetsami.conversation import Conversation
-from threading import Thread
 
  
 app = Flask(__name__)
@@ -288,27 +289,29 @@ def magent(ws):
         ws.close()
         return
 
+    with open(Path(__file__).resolve().parent / "services" / "agent" / "config.json", "r") as f:
+        model_config = json.load(f)
+
+    model_config["llm"]["config"]["api_key"] = OPENAI_KEY
+
     conversation_manager = Conversation()
-    mq = MessageQueue(5) 
+    agent = create_agent(UUID(id), conversation_manager, model_config)
 
-    agent_thread = Thread(
-        target=agentic_loop,
-        args=(id, conversation_manager, mq, ws, 10), 
-        daemon=True)
+    def send(reply):
+        ws.send(reply["text"])
 
-    
-    agent_thread.start()
+    session = Session(agent, send)
+    session.start()
 
+    try:
+        while True:
 
+            data = ws.receive()
+            data = json.loads(data)
 
-    while True:
-
-        data = ws.receive()
-        data = json.loads(data)
-
-
-        
-        mq.add_message(data["message"])
+            session.add_message(data["message"])
+    finally:
+        session.stop()
 
 
 
