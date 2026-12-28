@@ -30,7 +30,7 @@ class OpenAIModel:
         return response
 
 
-    def request(self, message):
+    def request(self, message, parsed = True):
 
         response = self.client.responses.create (
             model=self.model,
@@ -41,10 +41,13 @@ class OpenAIModel:
             reasoning={"effort": self.reasoning}
         )
 
+        if parsed:
+            return self.parse_response(response)
+        
         return response
 
 
-    def parsed_response(self, response):
+    def parse_response(self, response):
 
         parsed = {
             "id": response.id, 
