@@ -40,7 +40,41 @@ class AnthropicModel:
             output_config={"effort": self.reasoning}
         )
 
+        if parsed:
+            return self.parse_response(response)
+
         return response
+
+
+    def parse_response(self, response):
+
+        parsed = {
+            "id": response.id,
+            "status": response.stop_reason,
+            "error": None,
+            "text": "",
+            "refusal": None,
+            "function_calls": []
+        }
+
+        if response.stop_reason == "max_tokens":
+            parsed["error"] = "max_tokens"
+
+        for item in response.content:
+            if item.type == "text":
+                parsed["text"] += item.text
+
+            elif item.type == "tool_use" and response.stop_reason != "max_tokens":
+                parsed["function_calls"].append({
+                    "call_id": item.id,
+                    "name": item.name,
+                    "arguments": item.input
+                })
+
+        if response.stop_reason == "refusal":
+            parsed["refusal"] = parsed["text"] or "refusal"
+
+        return parsed
 
 
 

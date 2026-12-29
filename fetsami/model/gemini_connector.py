@@ -1,5 +1,6 @@
 from google import genai
 from google.genai import types
+from uuid import uuid4
 
 
 
@@ -38,7 +39,44 @@ class GeminiModel:
             )
         )
 
+        if parsed:
+            return self.parse_response(response)
+
         return response
+
+
+    def parse_response(self, response):
+
+        parsed = {
+            "id": response.response_id,
+            "status": None,
+            "error": None,
+            "text": "",
+            "refusal": None,
+            "function_calls": []
+        }
+
+        if not response.candidates:
+            if response.prompt_feedback and response.prompt_feedback.block_reason:
+                parsed["refusal"] = response.prompt_feedback.block_reason.value
+            return parsed
+
+        finish_reason = response.candidates[0].finish_reason
+        if finish_reason:
+            parsed["status"] = finish_reason.value
+            if finish_reason.value != "STOP":
+                parsed["error"] = finish_reason.value
+
+        parsed["text"] = response.text or ""
+
+        for call in response.function_calls or []:
+            parsed["function_calls"].append({
+                "call_id": call.id or str(uuid4()),
+                "name": call.name,
+                "arguments": call.args or {}
+            })
+
+        return parsed
 
 
 
