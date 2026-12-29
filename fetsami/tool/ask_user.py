@@ -25,7 +25,7 @@ ASK_USER = {
 
 
 
-def ask_user(question: str, suggested_response: str, ws, queue):
+def ask_user(question: str, suggested_response: str | None, ws, queue):
 
     if not isinstance(question, str):
         question = str(question)
@@ -34,7 +34,7 @@ def ask_user(question: str, suggested_response: str, ws, queue):
 
     message = { "question": question, "suggested_response": suggested_response}
 
-    ws.send(message)
+    ws(message)
 
     user_response = queue.listen()
 

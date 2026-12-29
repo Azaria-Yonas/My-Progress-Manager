@@ -12,21 +12,21 @@ REPLY = {
                 "description": "The reply to be sent to the user."
             }
         },
-        "required": ["question"],
+        "required": ["reply"], 
         "additionalProperties": False
     },
     "strict": True
 }
 
 
-def reply(message, ws):
+def reply(reply, ws):
     """
-    Message: Message to sent to the user in response -> str
+    reply: Message to sent to the user in response -> str
     ws: Function (web socket in most cases) to forward the message
     """
-    if not isinstance(message, str):
-        message = str(message)
-    ws(message)
+    if not isinstance(reply, str):
+        reply = str(reply)
+    ws(reply)
     
 
 
