@@ -2,7 +2,7 @@ from queue import Queue
 from datetime import datetime
 
 
-TIME_OUT = 360.00
+TIME_OUT = 240.00
 
 class MessageQueue(Queue):
     def __init__ (self, max_size = 0):
