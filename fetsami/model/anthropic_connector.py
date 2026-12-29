@@ -30,7 +30,7 @@ class AnthropicModel:
         return text
 
 
-    def request(self, message):
+    def request(self, message, parsed = None):
 
         response = self.client.messages.create (
             model=self.model,
