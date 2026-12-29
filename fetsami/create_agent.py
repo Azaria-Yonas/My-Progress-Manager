@@ -31,7 +31,7 @@ def create_agent(user_id, conversation_manager, model_config):
     
 
 
-    agent = Agent(user_id, model= model, memory=memory, tool_registry=tools)
+    agent = Agent(model= model, memory=memory, tool=tools)
 
 
     return agent
