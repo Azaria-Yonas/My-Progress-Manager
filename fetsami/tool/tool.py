@@ -64,8 +64,10 @@ class Tool():
         return self.aregistry | self.registry
 
 
-    def call(self, call):
+    def call(self, call, ws = None, queue = None):                          ## ** Create a different way of handling calls that have complex needs
         """
+        ws ->  web socket
+        queue -> incoming messages queue
         call -> list(dict())
 
             call = [
@@ -143,6 +145,13 @@ class Tool():
                     continue
                 kwargs[arg] = value
 
+            # reply and ask_user need ws, and ask_user also needs queue. These come from the loop
+            # and not from the agent.
+            if function in ("reply", "ask_user"):
+                kwargs["ws"] = ws
+            if function == "ask_user":
+                kwargs["queue"] = queue
+
             try:
                 output = registry[function]["function"](**kwargs)
             except Exception as e:
@@ -158,7 +167,6 @@ class Tool():
 
 
 
-            
 
             
 
@@ -170,17 +178,6 @@ class Tool():
 
 
     
-
-
-
-        
-
-
-
-
-        
-
-
 
 
     
