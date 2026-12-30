@@ -92,6 +92,9 @@ def agentic_loop (agent: Agent, mq, ws, max_itterations=30):
 
                     if answer["error"] is None:
                         agent.memory.chat_history.append("user", answer["output"])
+
+                        answer["output"] = f'You asked: "{ask_call["arguments"]["question"]}". The user answered: "{answer["output"]}"'
+
                     agent.memory.agent_history.append(user_response, "tool_results")   
                     continue
 

@@ -38,7 +38,7 @@ def ask_user(question: str,ws, queue, suggested_response: str | None = None ):
 
     user_response = queue.listen()
 
-    return user_response
+    return user_response["User Message"]
 
 
 
