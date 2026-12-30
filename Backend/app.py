@@ -30,6 +30,8 @@ app = Flask(__name__)
 
 sock = Sock(app=app) 
 
+conversations = {}
+
 
 
 
@@ -294,11 +296,13 @@ def magent(ws):
 
     model_config["llm"]["config"]["api_key"] = OPENAI_KEY
 
-    conversation_manager = Conversation()
+    conversation_manager = conversations.setdefault(id, Conversation())
     agent = create_agent(UUID(id), conversation_manager, model_config)
 
     def send(reply):
-        ws.send(reply["text"])
+        if isinstance(reply, dict):
+            reply = json.dumps(reply)
+        ws.send(reply)
 
     session = Session(agent, send)
     session.start()
