@@ -10,6 +10,7 @@ from fetsami.agent import Agent
 def agentic_loop (agent: Agent, mq, ws, max_itterations=30):
 
     count = 0
+    failed_replies = 0                                                                      # Counts the replies that could not be sent .
     while True and count < max_itterations:
         count+=1
 
@@ -75,6 +76,10 @@ def agentic_loop (agent: Agent, mq, ws, max_itterations=30):
 
                     # The reply failed, so save the error and let the agent try again on the next pass.
                     agent.memory.agent_history.append(results, "tool_results")
+
+                    failed_replies += 1
+                    if failed_replies == 3:
+                        return
 
                 else:
                     ask_call = function_calls[0]
