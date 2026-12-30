@@ -25,7 +25,7 @@ ASK_USER = {
 
 
 
-def ask_user(question: str, suggested_response: str | None, ws, queue):
+def ask_user(question: str,ws, queue, suggested_response: str | None = None ):
 
     if not isinstance(question, str):
         question = str(question)

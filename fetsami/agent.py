@@ -1,5 +1,9 @@
 from fetsami.memory import Memory
-from fetsami.model.openai_connector import OpenAIModel 
+# Imports use the full fetsami path so they work when run from the project root.
+from fetsami.model.anthropic_connector import AnthropicModel
+from fetsami.model.gemini_connector import GeminiModel
+from fetsami.model.openai_connector import OpenAIModel
+from fetsami.tool.tool import Tool
 
 
 
@@ -8,20 +12,16 @@ from fetsami.model.openai_connector import OpenAIModel
 
 class Agent:
     
-    def __init__(self, uuid, model, memory:  Memory, tool_registry = {} ):
+    def __init__(self, model: AnthropicModel | GeminiModel | OpenAIModel , memory:  Memory, tool: Tool):
         self.model = model
         self.memory = memory
-        self.tool_registry = tool_registry
-        self.user_id = uuid
+        self.tool = tool
 
 
 
-    def ask(self, message, spit_output = False):
-        response = self.model.request({"instructions": self.memory.bootstrap.get_data(), "tools": [], "input": message})
-        output = self.model.parsed_response(response)
-        if spit_output:
-            return output
-        # self.history(output, "response")
+    def ask(self, message, parse = True):
+        return self.model.request({"instructions": self.memory.bootstrap.get_data(), "tools": self.tool.get_definitions(), "input": message})
+        
 
 
 
@@ -34,14 +34,14 @@ class Agent:
         return 
     
 
-    def call_function(self, uuid, function_name, **kargs):
+    def execute(self, function_calls: list | None = None, ws = None, queue = None):
         """This function executes the agents tools"""
-        function = self.tool_registry[function_name]
 
-        if self.tool_registry["uuid"]:
-            return function (uuid, **kargs)
 
-        return function(**kargs) 
+
+        ############################################################### Need to put in code here that checks if the tools is allowed
+        # ws and queue are passed along for reply and ask_user.
+        return self.tool.call(function_calls, ws, queue)
         
 
 
