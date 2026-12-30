@@ -30,7 +30,7 @@ class AnthropicModel:
         return text
 
 
-    def request(self, message, parsed = None):
+    def request(self, message):
 
         response = self.client.messages.create (
             model=self.model,
@@ -40,10 +40,8 @@ class AnthropicModel:
             output_config={"effort": self.reasoning}
         )
 
-        if parsed:
-            return self.parse_response(response)
+        return self.parse_response(response)
 
-        return response
 
 
     def parse_response(self, response):

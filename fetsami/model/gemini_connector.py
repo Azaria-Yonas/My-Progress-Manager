@@ -28,7 +28,7 @@ class GeminiModel:
         return response
 
 
-    def request(self, message, parsed = None):
+    def request(self, message):
 
         response = self.client.models.generate_content (
             model=self.model,
@@ -39,10 +39,9 @@ class GeminiModel:
             )
         )
 
-        if parsed:
-            return self.parse_response(response)
+        return self.parse_response(response)
 
-        return response
+        
 
 
     def parse_response(self, response):
