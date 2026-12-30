@@ -24,6 +24,8 @@ import asyncio
 import json
 from uuid import UUID
 from fetsami.conversation import Conversation
+from services.agent.tool.tool import get_tools
+from services.agent.user import User
 
  
 app = Flask(__name__)
@@ -298,6 +300,12 @@ def magent(ws):
 
     conversation_manager = conversations.setdefault(id, Conversation())
     agent = create_agent(UUID(id), conversation_manager, model_config)
+
+    agent_files = Path(__file__).resolve().parent / "services" / "agent"
+    agent.memory.bootstrap.load(agent_files / "instruction")
+    agent.memory.bootstrap.data.update(User(id).user_data or {})
+    tools_path = agent_files / "tool" / "tools_chat.json"
+    agent.tool.load(tools_path, get_tools(id, tools_path))
 
     def send(reply):
         if isinstance(reply, dict):

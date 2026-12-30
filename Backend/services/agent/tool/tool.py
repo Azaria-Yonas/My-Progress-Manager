@@ -1,3 +1,5 @@
+import json
+from functools import partial
 import psycopg as pg
 from psycopg import sql 
 from psycopg.types.json import Jsonb
@@ -134,7 +136,8 @@ def create_streak(user_id, title, duration_seconds):
         return {"Error: ": str(e)}, 400
 
 
-def update_streak(user_id, id, values):
+# The agent sends each field on its own, so **values collects them into a dict
+def update_streak(user_id, id, **values):
     fields = ["title", "duration_seconds", "cooldown_end", "streak_count", "last_tap_at", "paused"]
     updates = {field: values[field] for field in fields if field in values}
     if not updates:
@@ -380,7 +383,8 @@ def create_task(user_id, title, color, due_date):
 
 
     
-def update_task(user_id, id, values):
+# The agent sends each field on its own, so **values collects them into a dict
+def update_task(user_id, id, **values):
     fields = ["title", "color", "due_date", "order_index", "is_completed"]
     updates = {field: values[field] for field in fields if field in values}
     if not updates:
@@ -528,6 +532,24 @@ TOOLS = {
     "undo_complete_task": {"function": undo_complete_task,"user_id": True},
     "reorder_tasks": {"function": reorder_tasks,"user_id": True}
 }
+
+
+
+def get_tools(user_id, path):
+    with open(path, "r") as f:
+        definitions = json.load(f)
+
+    tools = {}
+    for definition in definitions:
+        tool = TOOLS[definition["name"]]
+        function = tool["function"]
+
+        if tool["user_id"]:
+            function = partial(function, user_id)
+
+        tools[definition["name"]] = {"definition": definition, "function": function}
+
+    return tools
 
 
 
