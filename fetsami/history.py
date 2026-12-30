@@ -114,7 +114,7 @@ class ChatHistoryManager:
                 .all()
             )
 
-            return [row.message for row in rows]
+            return [f"{row.role}: {row.message}" for row in rows]
             
 
         
