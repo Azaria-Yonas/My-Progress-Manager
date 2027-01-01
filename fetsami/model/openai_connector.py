@@ -7,7 +7,7 @@ import requests
 
 
 class OpenAIModel:
-    def __init__(self, KEY, model = "gpt-6-luna", max_output_tokens = 500, reasoning = None):
+    def __init__(self, KEY, model = "gpt-6-luna", max_output_tokens = 4000, reasoning = None):
         self.client = OpenAI(api_key=KEY)
         self.model = model
         self.reasoning = reasoning
