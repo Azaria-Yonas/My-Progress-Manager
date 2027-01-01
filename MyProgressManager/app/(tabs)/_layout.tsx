@@ -20,6 +20,9 @@ function TabsThemed() {
           }}
         >
           <Tabs.Screen name="home" />
+          <Tabs.Screen name="streak" />
+          <Tabs.Screen name="stats" />
+          <Tabs.Screen name="profile" />
           <Tabs.Screen name="loginSignup" />
         </Tabs>
       </AgentProvider>
