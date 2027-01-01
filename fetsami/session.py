@@ -31,7 +31,10 @@ class Session:
                 time.sleep(0.1)
                 continue
 
-            agentic_loop(self.agent, self.queue, self.send)
+            try:
+                agentic_loop(self.agent, self.queue, self.send)
+            except Exception as e:
+                self.send("Something went wrong. Please try again.")
 
 
 
