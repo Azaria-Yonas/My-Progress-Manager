@@ -34,6 +34,9 @@ sock = Sock(app=app)
 
 conversations = {}
 
+create_database()
+initialize_db()
+
 
 
 
@@ -367,10 +370,6 @@ def home():
 
 
 if __name__ == "__main__":
-    create_database()
-    initialize_db()
-
-
     app.run(debug=True)
 
 

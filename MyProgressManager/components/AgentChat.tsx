@@ -447,7 +447,7 @@ export default function AgentChat({ scrollY }: AgentChatProps) {
           <Animated.View style={[styles.panel, panelStyle]}>
             <View style={styles.grabber} />
 
-            <View style={styles.header}>
+            <View style={styles.header} onTouchEnd={() => Keyboard.dismiss()}>
               <View style={styles.headerAvatar}>
                 {avatarSource ? (
                   <Image source={avatarSource} style={styles.avatarImage} resizeMode="cover" />
@@ -487,6 +487,7 @@ export default function AgentChat({ scrollY }: AgentChatProps) {
             <KeyboardAvoidingView
               style={{ flex: 1 }}
               behavior={Platform.OS === "ios" ? "padding" : "height"}
+              keyboardVerticalOffset={windowHeight - AGENT_PANEL_HEIGHT}
             >
               <FlatList
                 ref={listRef}
@@ -495,6 +496,7 @@ export default function AgentChat({ scrollY }: AgentChatProps) {
                 renderItem={renderMessage}
                 contentContainerStyle={styles.listContent}
                 keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
                 showsVerticalScrollIndicator={false}
                 ListEmptyComponent={sending ? null : renderEmpty()}
                 onContentSizeChange={scrollToEnd}
